@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff Participation – Page 2</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #22bdb0, #014b47);
+    }
+    .card {
+      background: rgb(246, 250, 249);
+      width: 420px;
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(29, 27, 27, 0.25);
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+    select, input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      border-radius: 8px;
+      border: 1px solid #141414;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      margin-top: 25px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2 style="text-align:center">Event Details</h2>
+
+  <label>Event Name</label>
+  <select id="event">
+    <option value="">Select Event</option>
+    <option value="journals or conference paper">journals or conference paper</option>
+    <option value="patent">patent</option>
+    <option value="R&D Projects">R&D Projects</option>
+    <option value="FDP Certificates">FDP certificates</option>
+    <option value="Course certificates">Course certificates</option>
+    <option value="others">others</option>
+
+  </select>
+
+  <label>Topic Name</label>
+  <input type="text" id="topic" placeholder="Type the topic name">
+
+  <label>Upload Proof</label>
+  <input type="file" id="file">
+
+  <label>Event Mode</label>
+  <select id="mode">
+    <option value="">Select Mode</option>
+    <option value="Offline">Offline</option>
+    <option value="Online">Online</option>
+  </select>
+
+  <label>Event Place / Website</label>
+  <input type="text" id="place">
+
+  <div class="row">
+    <div>
+      <label>From Date</label>
+      <input type="date" id="fromDate">
+    </div>
+    <div>
+      <label>To Date</label>
+      <input type="date" id="toDate">
+    </div>
+  </div>
+
+  <button onclick="submitData()">Submit</button>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+function submitData() {
+  const status = document.getElementById("status");
+  status.innerText = "Submitting...";
+  status.style.color = "black";
+
+  const fileInput = document.getElementById("file");
+  const reader = new FileReader();
+
+  reader.onload = function () {
+    const payload = {
+      dept: sessionStorage.getItem("dept"),
+      staff: sessionStorage.getItem("staff"),
+      staffId: sessionStorage.getItem("id"),
+      event: document.getElementById("event").value,
+      topic: document.getElementById("topic").value,
+      mode: document.getElementById("mode").value,
+      place: document.getElementById("place").value,
+      fromDate: document.getElementById("fromDate").value,
+      toDate: document.getElementById("toDate").value,
+      file: fileInput.files[0] ? {
+        name: fileInput.files[0].name,
+        type: fileInput.files[0].type,
+        data: reader.result.split(",")[1]
+      } : null
+    };
+
+    fetch("https://script.google.com/macros/s/AKfycbxpdu-dCWkgbq30lbajtdNe3hDET7gjsL9oLf-OMpYH1BBKZJ-DbFGRSjdDe8SMvuC7cw/exec", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(res => {
+      status.style.color = res.status === "success" ? "green" : "red";
+      status.innerText = res.status === "success"
+        ? "Submission Successful ✔"
+        : "Submission Failed ❌";
+    })
+    .catch(() => {
+      status.style.color = "red";
+      status.innerText = "Error occurred ❌";
+    });
+  };
+
+  if (fileInput.files.length > 0) {
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    reader.onload();
+  }
+}
+</script>
+
+</body>
+</html>
